@@ -1,0 +1,6 @@
+kind: Breaking
+body: '`pgversion.New` takes a `pgversion.Config`'
+time: 2026-12-07T16:07:30.000000+00:00
+custom:
+    Component: pg-version
+    PR: "8"

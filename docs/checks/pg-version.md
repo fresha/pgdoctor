@@ -1,11 +1,12 @@
 # PostgreSQL Version Check
 
-Verifies that PostgreSQL databases are running a supported major version, requiring PostgreSQL 15 or higher.
+Verifies that PostgreSQL databases are running a supported version. By default it warns below PostgreSQL 15 and fails below PostgreSQL 14. Both versions can be set, down to the minor version (see Configuration).
 
 ## What it checks
 
-- PostgreSQL major version (must be 15+)
-- Version support lifecycle and end-of-life status
+- PostgreSQL major and minor version, read from `server_version_num`
+- WARN below `warn_below_version` (default 15)
+- FAIL below `fail_below_version` (default 14)
 
 ## Why it matters
 
@@ -27,6 +28,21 @@ Staying on old versions leads to:
 - Increasingly difficult and risky upgrades
 - Security compliance issues
 - Performance degradation compared to modern versions
+
+## Configuration
+
+| Key | Description | Default |
+|-----|-------------|---------|
+| `warn_below_version` | Version below which the check is WARN | `15` |
+| `fail_below_version` | Version below which the check is FAIL | `14` |
+
+Each value is a major version such as `15` or a major and minor version such as `18.6`. `warn_below_version` must not be lower than `fail_below_version`. Other values are an error. Quote a version with a minor part, so YAML keeps it as text.
+
+```yaml
+pg-version:
+  warn_below_version: "18.6"
+  fail_below_version: "18.6"
+```
 
 ## How to Fix
 

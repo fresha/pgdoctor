@@ -5,8 +5,9 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"strconv"
-	"strings"
+	"slices"
+
+	goversion "github.com/hashicorp/go-version"
 
 	"github.com/fresha/pgdoctor/check"
 	"github.com/fresha/pgdoctor/db"
@@ -23,51 +24,38 @@ type VersionQueries interface {
 }
 
 type Config struct {
-	WarnBelowVersion string `yaml:"warn_below_version"`
-	FailBelowVersion string `yaml:"fail_below_version"`
+	WarnBelow string `yaml:"warn_below"`
+	FailBelow string `yaml:"fail_below"`
 }
 
 func DefaultConfig() Config {
-	return Config{WarnBelowVersion: "15", FailBelowVersion: "14"}
+	return Config{WarnBelow: "15", FailBelow: "14"}
 }
 
 func (c Config) Validate() error {
-	warn, err := parseVersion(c.WarnBelowVersion)
-	if err != nil {
-		return fmt.Errorf("warn_below_version: %w", err)
-	}
-	fail, err := parseVersion(c.FailBelowVersion)
-	if err != nil {
-		return fmt.Errorf("fail_below_version: %w", err)
-	}
-	if warn.below(fail) {
-		return fmt.Errorf("warn_below_version %s must not be lower than fail_below_version %s", c.WarnBelowVersion, c.FailBelowVersion)
-	}
-	return nil
+	_, _, err := c.versions()
+	return err
 }
 
-type version struct {
-	major, minor int
+func (c Config) versions() (warn, fail *goversion.Version, err error) {
+	if warn, err = minorVersion("warn_below", c.WarnBelow); err != nil {
+		return nil, nil, err
+	}
+	if fail, err = minorVersion("fail_below", c.FailBelow); err != nil {
+		return nil, nil, err
+	}
+	if warn.LessThan(fail) {
+		return nil, nil, fmt.Errorf("warn_below %s must not be lower than fail_below %s", c.WarnBelow, c.FailBelow)
+	}
+	return warn, fail, nil
 }
 
-func parseVersion(s string) (version, error) {
-	majorText, minorText, hasMinor := strings.Cut(s, ".")
-	major, err := strconv.Atoi(majorText)
-	if err != nil || major < 1 {
-		return version{}, fmt.Errorf("%q is not a version such as 15 or 18.6", s)
+func minorVersion(key, s string) (*goversion.Version, error) {
+	v, err := goversion.NewVersion(s)
+	if err != nil || slices.ContainsFunc(v.Segments()[2:], func(part int) bool { return part != 0 }) {
+		return nil, fmt.Errorf("%s: %q is not a version such as 15 or 18.6", key, s)
 	}
-	if !hasMinor {
-		return version{major: major}, nil
-	}
-	minor, err := strconv.Atoi(minorText)
-	if err != nil || minor < 0 {
-		return version{}, fmt.Errorf("%q is not a version such as 15 or 18.6", s)
-	}
-	return version{major: major, minor: minor}, nil
-}
-
-func (v version) below(other version) bool {
-	return v.major < other.major || v.major == other.major && v.minor < other.minor
+	return v, nil
 }
 
 type checker struct {
@@ -80,7 +68,7 @@ func Metadata() check.Metadata {
 		Category:    check.CategoryConfigs,
 		CheckID:     "pg-version",
 		Name:        "PostgreSQL Version",
-		Description: "Checks if PostgreSQL version is supported and up to date",
+		Description: "Checks the PostgreSQL version against the configured minimum versions",
 		Readme:      readme,
 		SQL:         querySQL,
 	}
@@ -100,22 +88,18 @@ func (c *checker) Metadata() check.Metadata {
 func (c *checker) Check(ctx context.Context) (*check.Report, error) {
 	report := check.NewReport(Metadata())
 
+	warn, fail, err := c.cfg.versions()
+	if err != nil {
+		return nil, fmt.Errorf("running %s/%s: %w", check.CategoryConfigs, report.CheckID, err)
+	}
+
 	row, err := c.versioner.PGVersion(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("running %s/%s: %w", check.CategoryConfigs, report.CheckID, err)
 	}
 
-	warn, err := parseVersion(c.cfg.WarnBelowVersion)
-	if err != nil {
-		return nil, fmt.Errorf("warn_below_version: %w", err)
-	}
-	fail, err := parseVersion(c.cfg.FailBelowVersion)
-	if err != nil {
-		return nil, fmt.Errorf("fail_below_version: %w", err)
-	}
-
-	running := version{major: int(row.Major), minor: int(row.Minor)}
-	if !running.below(warn) {
+	running := goversion.Must(goversion.NewVersion(fmt.Sprintf("%d.%d", row.Major, row.Minor)))
+	if !running.LessThan(warn) {
 		report.AddFinding(check.Finding{
 			Name:     report.Name,
 			ID:       report.CheckID,
@@ -125,17 +109,17 @@ func (c *checker) Check(ctx context.Context) (*check.Report, error) {
 		return report, nil
 	}
 
-	severity, threshold := check.SeverityWarn, c.cfg.WarnBelowVersion
-	if running.below(fail) {
-		severity, threshold = check.SeverityFail, c.cfg.FailBelowVersion
+	severity, key, threshold := check.SeverityWarn, "warn_below", c.cfg.WarnBelow
+	if running.LessThan(fail) {
+		severity, key, threshold = check.SeverityFail, "fail_below", c.cfg.FailBelow
 	}
 
 	report.AddFinding(check.Finding{
 		ID:       report.CheckID,
 		Name:     report.Name,
 		Severity: severity,
-		Details: fmt.Sprintf("Running PostgreSQL %d.%d, which is below %s. Upgrade to PostgreSQL %s or later.",
-			row.Major, row.Minor, threshold, c.cfg.WarnBelowVersion),
+		Details: fmt.Sprintf("Running PostgreSQL %d.%d, which is below %s %s. Upgrade to PostgreSQL %s or later.",
+			row.Major, row.Minor, key, threshold, c.cfg.WarnBelow),
 	})
 
 	return report, nil

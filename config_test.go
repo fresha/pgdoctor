@@ -70,13 +70,13 @@ func TestLoadConfig(t *testing.T) {
 		},
 		{
 			name:    "postgres minor version floor",
-			content: "pg-version:\n  warn_below_version: \"18.6\"\n  fail_below_version: \"18.6\"\n",
-			want:    check.Config{"pg-version": pgversion.Config{WarnBelowVersion: "18.6", FailBelowVersion: "18.6"}},
+			content: "pg-version:\n  warn_below: \"18.6\"\n  fail_below: \"18.6\"\n",
+			want:    check.Config{"pg-version": pgversion.Config{WarnBelow: "18.6", FailBelow: "18.6"}},
 		},
 		{
 			name:    "unquoted postgres versions keep their text",
-			content: "pg-version:\n  warn_below_version: 18.10\n  fail_below_version: 17\n",
-			want:    check.Config{"pg-version": pgversion.Config{WarnBelowVersion: "18.10", FailBelowVersion: "17"}},
+			content: "pg-version:\n  warn_below: 18.10\n  fail_below: 17\n",
+			want:    check.Config{"pg-version": pgversion.Config{WarnBelow: "18.10", FailBelow: "17"}},
 		},
 		{
 			name:    "role timeout and table prefixes",
@@ -202,8 +202,8 @@ func TestLoadConfigInvalid(t *testing.T) {
 		},
 		{
 			name:    "postgres warn version below the default fail version",
-			content: "pg-version:\n  warn_below_version: \"13\"\n",
-			want:    []string{"pg-version: warn_below_version 13 must not be lower than fail_below_version 14"},
+			content: "pg-version:\n  warn_below: \"13\"\n",
+			want:    []string{"pg-version: warn_below 13 must not be lower than fail_below 14"},
 		},
 		{
 			name:    "every problem is reported",

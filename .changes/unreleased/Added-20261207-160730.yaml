@@ -1,5 +1,5 @@
 kind: Added
-body: '`warn_below_version` and `fail_below_version` set the versions below which the check warns and fails, as a major version such as `15` or a minor version such as `18.6`; the defaults stay 15 and 14, and the finding names the version it was measured against'
+body: '`warn_below` and `fail_below` set the versions below which the check warns and fails, as a major version such as `15` or a minor version such as `18.6`; the defaults stay 15 and 14, and the finding names the setting and the version it was measured against'
 time: 2026-12-07T16:07:30.000000+00:00
 custom:
     Component: pg-version

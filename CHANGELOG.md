@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-11
+
+Tracks upstream [emancu/pgdoctor v0.9.0](https://github.com/emancu/pgdoctor/releases/tag/v0.9.0).
+
+### Breaking changes
+
+- **pg-version**: `pgversion.New` takes a `pgversion.Config` ([#215](https://github.com/emancu/pgdoctor/pull/215)).
+
+### Added
+
+- **pg-version**: `warn_below` and `fail_below` set the versions below which the check warns and fails, as a major version such as `15` or a major and minor version such as `18.6`. The defaults stay 15 and 14. The finding names the setting that the server version is below ([#215](https://github.com/emancu/pgdoctor/pull/215)).
+
 ## [0.12.0] - 2026-11-05
 
 Tracks upstream [emancu/pgdoctor v0.8.0](https://github.com/emancu/pgdoctor/releases/tag/v0.8.0).

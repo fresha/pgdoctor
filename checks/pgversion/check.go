@@ -5,7 +5,7 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"slices"
+	"regexp"
 
 	goversion "github.com/hashicorp/go-version"
 
@@ -50,12 +50,13 @@ func (c Config) versions() (warn, fail *goversion.Version, err error) {
 	return warn, fail, nil
 }
 
+var majorMinor = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
+
 func minorVersion(key, s string) (*goversion.Version, error) {
-	v, err := goversion.NewVersion(s)
-	if err != nil || slices.ContainsFunc(v.Segments()[2:], func(part int) bool { return part != 0 }) {
+	if !majorMinor.MatchString(s) {
 		return nil, fmt.Errorf("%s: %q is not a version such as 15 or 18.6", key, s)
 	}
-	return v, nil
+	return goversion.NewVersion(s)
 }
 
 type checker struct {

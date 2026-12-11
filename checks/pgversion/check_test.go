@@ -153,6 +153,10 @@ func TestConfigValidate(t *testing.T) {
 		{"trailing dot", "18.", "14", true},
 		{"negative minor", "18.-1", "14", true},
 		{"not a number", "latest", "14", true},
+		{"zero patch version", "18.6.0", "14", true},
+		{"v prefix", "v18", "14", true},
+		{"prerelease", "18.6-beta", "14", true},
+		{"build metadata", "18.6+rds", "14", true},
 	}
 
 	for _, tt := range tests {

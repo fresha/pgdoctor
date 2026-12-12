@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-12
+
+Tracks upstream [emancu/pgdoctor v0.11.1](https://github.com/emancu/pgdoctor/releases/tag/v0.11.1).
+
+### Fixed
+
+- **tls-key-exchange**: the README no longer speaks about Amazon RDS, and it says that reading `ssl_groups` needs `pg_read_all_settings` (for example through `pg_monitor`) ([#221](https://github.com/emancu/pgdoctor/pull/221)).
+
 ## [0.15.0] - 2026-12-12
 
 Tracks upstream [emancu/pgdoctor v0.11.0](https://github.com/emancu/pgdoctor/releases/tag/v0.11.0).

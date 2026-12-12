@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
+Tracks upstream [emancu/pgdoctor v0.10.0](https://github.com/emancu/pgdoctor/releases/tag/v0.10.0).
+
+### Breaking changes
+
+- **pg-version**: the defaults are WARN below 16 and FAIL below 15, because 14.25 is the final release of PostgreSQL 14 ([#217](https://github.com/emancu/pgdoctor/pull/217)).
+
+### Added
+
+- **pg-version**: `fail_below_minor` sets a minimum minor version for each major version, such as `["18.7", "17.12"]`. A server on a listed major version and below its minor version is FAIL ([#217](https://github.com/emancu/pgdoctor/pull/217)).
+
 ## [0.13.0] - 2026-12-11
 
 Tracks upstream [emancu/pgdoctor v0.9.0](https://github.com/emancu/pgdoctor/releases/tag/v0.9.0).

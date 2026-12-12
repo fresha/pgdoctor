@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-12
+
+Tracks upstream [emancu/pgdoctor v0.12.0](https://github.com/emancu/pgdoctor/releases/tag/v0.12.0).
+
+### Breaking changes
+
+- **pg-version**: removes `fail_below_minor`. `pg-version` checks the version against end of life only. A `--config` file with `fail_below_minor` is now an error ([#223](https://github.com/emancu/pgdoctor/pull/223)).
+
 ## [0.15.1] - 2026-12-12
 
 Tracks upstream [emancu/pgdoctor v0.11.1](https://github.com/emancu/pgdoctor/releases/tag/v0.11.1).

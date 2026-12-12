@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-12
+
+Tracks upstream [emancu/pgdoctor v0.11.0](https://github.com/emancu/pgdoctor/releases/tag/v0.11.0).
+
+### Added
+
+- **tls-key-exchange**: new check: the server offers a post-quantum (ML-KEM) group in `ssl_groups`, and `ssl_min_protocol_version` is `TLSv1.3`. A gap is INFO, or FAIL with `required: true` ([#219](https://github.com/emancu/pgdoctor/pull/219)).
+
 ## [0.14.0] - 2026-12-12
 
 Tracks upstream [emancu/pgdoctor v0.10.0](https://github.com/emancu/pgdoctor/releases/tag/v0.10.0).

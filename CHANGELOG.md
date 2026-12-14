@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-14
+
+Tracks upstream [emancu/pgdoctor v0.12.1](https://github.com/emancu/pgdoctor/releases/tag/v0.12.1).
+
+### Changed
+
+- **`tls-key-exchange`**: the README tells you how to verify the fix, and lists references ([#225](https://github.com/emancu/pgdoctor/pull/225)).
+
 ## [0.16.0] - 2026-12-12
 
 Tracks upstream [emancu/pgdoctor v0.12.0](https://github.com/emancu/pgdoctor/releases/tag/v0.12.0).
